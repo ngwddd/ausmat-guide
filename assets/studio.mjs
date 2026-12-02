@@ -1,5 +1,7 @@
 import {courses, resources} from './catalog.mjs';
 import {assessments} from './assessments.mjs';
+import {physicsReview, revisionHref, revisionLinks, subjectCode, taskFor} from './revision.mjs';
+import {physicsReviewCard} from './physics-review.mjs';
 
 export function mountStudio({root, lang, href}) {
   const en = lang === 'en';
@@ -41,11 +43,9 @@ export function mountStudio({root, lang, href}) {
     return chip;
   }
 
-  function localDate() {
-    const date = new Date();
-    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-      .map((value, index) => String(value).padStart(index === 0 ? 4 : 2, '0')).join('-');
-  }
+  const today = new Intl.DateTimeFormat('en-CA', {
+    year:'numeric', month:'2-digit', day:'2-digit', timeZone:'Asia/Kuala_Lumpur',
+  }).format(new Date());
 
   function dateLabel(date) {
     return new Intl.DateTimeFormat(locale, {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'})
@@ -68,12 +68,40 @@ export function mountStudio({root, lang, href}) {
       subjects.append(row);
     }
     const events = assessments[lang];
-    const upcoming = events.filter(event => event.date >= localDate()).slice(0, 4);
+    const starter = el('section','panel revision-starter');
+    const picker = el('select');
+    picker.id = 'revision-subject';
+    picker.append(option('',t('请选择科目','Choose a subject')), ...courses.map(([code]) => option(code,courseLabel(code))),option('EALD','EAL/D'));
+    const next = el('p','hint');
+    next.setAttribute('role','status');
+    const actions = el('div','reading-links');
+    starter.append(
+      el('h2','',t('从下一项考核开始','Start with your next assessment')),
+      label(t('1. 选择科目','1. Choose a subject'),picker), next, actions,
+    );
+    function updateStarter() {
+      const code = picker.value;
+      const upcoming = events.find(event => event.subject === code && event.date >= today);
+      next.textContent = upcoming
+        ? t('2. 下一项考核：','2. Next assessment: ') + upcoming.title + ' · ' + dateLabel(upcoming.date)
+        : code ? t('此批次暂无该科后续考核。','No upcoming assessment for this subject in this intake.')
+          : t('选择后可查看考核及对应复习资料。','Choose a subject to see the assessment and relevant revision.');
+      actions.replaceChildren();
+      if (!code) return;
+      const task = upcoming ? taskFor(upcoming) : '';
+      actions.append(link(t('查看本科日程','See subject timetable'),revisionHref(href,'timetable',code,task)));
+      actions.append(link(t('3. 打开复习资料','3. Open revision'),revisionHref(href,'resources',code,task)));
+    }
+    picker.addEventListener('change',updateStarter);
+    updateStarter();
+    byId('view-home').querySelector('.dashboard').before(starter);
+    const upcoming = events.filter(event => event.date >= today).slice(0, 4);
     const due = byId('upcoming');
-    for (const {date, subject: code, title: name, weight} of upcoming) {
+    for (const item of upcoming) {
+      const {date, subject: code, title: name, weight} = item;
       const card = el('li', 'due-row');
       const title = el('span');
-      const assessment = link(name, href('timetable', '', new URLSearchParams({subject: code, anchor: 'assessments'})), 'assessment-prepare');
+      const assessment = link(name, revisionHref(href,'timetable',code,taskFor(item)), 'assessment-prepare');
       title.append(assessment);
       if (/\d/.test(weight)) title.append(el('small','',weight));
       const time = el('time','',dateLabel(date));
@@ -89,36 +117,21 @@ export function mountStudio({root, lang, href}) {
   query.placeholder = t('例如：积分、Physics、Monash','For example: calculus, Physics, Monash');
   const courseFilter = el('select');
   const typeFilter = el('select');
-  courseFilter.append(option('',t('全部科目','All subjects')), ...courses.map(([code]) => option(code, courseLabel(code))));
+  courseFilter.append(option('',t('全部科目','All subjects')), ...courses.map(([code]) => option(code, courseLabel(code))),option('EALD','EAL/D'));
   typeFilter.append(option('',t('全部类型','All types')), ...Object.entries(categories).map(([key, name]) => option(key,name)));
   const searchLabel = label(t('搜索资料','Search resources'), query);
   searchLabel.classList.add('grow');
   byId('resource-filters').append(searchLabel, label(t('科目','Subject'), courseFilter), label(t('类型','Type'), typeFilter));
 
-  const examPaths = {
-    MAM:'mathematics-methods', HBY:'human-biology', PHY:'physics',
-    CSC:'computer-science',
-  };
-  const exams = 'https://senior-secondary.scsa.wa.edu.au/further-resources/past-atar-course-exams/';
-  function renderSubjectLinks() {
-    const box = byId('subject-links');
-    const code = courseFilter.value;
-    box.replaceChildren();
-    box.hidden = !code;
-    if (!code) return;
-    const subject = courseLabel(code);
-    const paper = link(t(subject + ' · SCSA 真题与评分指南', subject + ' · SCSA exams and marking keys'), exams + examPaths[code] + '-past-atar-course-exams', 'button');
-    paper.target = '_blank';
-    paper.rel = 'noopener noreferrer';
-    box.append(
-      link(t(subject + ' · 考核范围与权重', subject + ' · Scope and weights'), href('subjects', '', new URLSearchParams({anchor: code})), 'button'),
-      link(t(subject + ' · 考试日程', subject + ' · Assessment dates'), href('timetable', '', new URLSearchParams({subject: code, anchor: 'assessments'})), 'button'),
-      paper,
-    );
-  }
-
+  let task = '';
+  const review = physicsReviewCard(lang,href);
+  byId('subject-links').after(review);
   function renderResources() {
-    renderSubjectLinks();
+    const code = courseFilter.value;
+    const box = byId('subject-links');
+    box.hidden = !code;
+    revisionLinks(box,href,lang,'resources',code,task);
+    review.hidden = code !== 'PHY' || task !== physicsReview;
     const words = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const grid = byId('resource-grid');
     grid.replaceChildren();
@@ -146,7 +159,9 @@ export function mountStudio({root, lang, href}) {
       }
       grid.append(item);
     }
-    byId('resource-status').textContent = grid.childElementCount
+    byId('resource-status').textContent = code === 'EALD'
+      ? t('EAL/D：查看考核日期、权重或 SCSA 官方历年卷。','EAL/D: see dates and weights or open official SCSA past exams.')
+      : grid.childElementCount
       ? t(grid.childElementCount + ' 项资料', grid.childElementCount + ' resources')
       : t('没有匹配的资料。试试其他关键词或清除筛选。','No matching resources. Try another search or clear a filter.');
   }
@@ -160,11 +175,12 @@ export function mountStudio({root, lang, href}) {
   });
 
   buildHome();
-  return ({page, argument}) => {
+  return ({page, argument, params}) => {
     byId('view-home').hidden = page !== 'home';
     byId('view-resources').hidden = page !== 'resources';
     if (page !== 'resources') return;
-    courseFilter.value = courses.some(([code]) => code === argument) ? argument : '';
+    courseFilter.value = subjectCode(argument) || subjectCode(params.get('subject'));
+    task = courseFilter.value === 'PHY' ? params.get('task') : '';
     renderResources();
     if (argument && !courseFilter.value) {
       byId('resource-status').textContent = t('此科目的备考资料已下架。下方是目前可用的资料。','This subject’s preparation materials have been removed. Available resources are listed below.');

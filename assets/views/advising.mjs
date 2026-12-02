@@ -12,6 +12,14 @@ function page(en) {
   return `<div class="note-head"><h1>${t('ATAR calculator','ATAR 计算器')}</h1><p>${t('Enter four or more subject marks. The estimate updates as you type.', '填入四门或以上的科目成绩，结果会自动更新。')}</p></div>
   <div class="score-layout">
     <section class="panel"><h2>${t('Subjects and marks','科目与成绩')}</h2><form id="score-form" novalidate>
+      <div id="score-input-help">
+        <p><strong>${t('Enter an estimated final subject mark out of 100.','填写预估的期末综合科目分（满分 100）。')}</strong></p>
+        <ul>
+          <li>${t('Current school mark: reports your school assessments so far. Use it as evidence for an estimate, not as a completed final subject mark.','当前校内分：反映已完成的校内考核，可用作估分依据。')}</li>
+          <li>${t('Estimated final subject mark: combine your school and exam estimates using your cohort’s actual weights. Example: if both count 50%, school 76 and exam 80 give 78. Enter 78.','期末综合估分：按本批次实际权重合并校内和外考估分。例如各占 50% 时，校内 76、外考 80，填 78。')}</li>
+          <li>${t('Official TISC scaled score: calculated after moderation and scaling for the official ATAR. Keep it separate from your unscaled estimate; use the published TISC result for applications.','TISC 正式换算分：经正式调整和换算，用于计算官方 ATAR。它和未换算的预估分是不同数据，申请时请使用 TISC 公布的结果。')}</li>
+        </ul>
+      </div>
       <div id="score-rows"></div>
       <div class="reading-links"><button class="button" id="add-score" type="button">${t('Add subject','增加科目')}</button><button class="button" id="score-example" type="button">${t('Try example','载入示例')}</button><button class="button" id="score-clear" type="button">${t('Clear','清空')}</button></div>
       <label class="field">${t('Target ATAR (optional)','目标 ATAR（选填）')}<input id="score-target" type="number" min="0" max="99.95" step="any" inputmode="decimal" placeholder="80"></label>
@@ -22,7 +30,7 @@ function page(en) {
     <section class="panel"><h2>${t('Your estimate','估算结果')}</h2>
       <p id="score-result" role="status" aria-live="polite"></p>
       <dl id="score-details" class="score-details"></dl>
-      <p class="hint">${t('This estimate uses the site’s calibrated model and the best four marks you enter. TISC uses scaled scores and applies its own eligibility and aggregation rules.', '本站按你输入的最高四科和既有校准模型估算。TISC 正式排名使用换算成绩和官方资格、计分规则。')}</p>
+      <p class="hint">${t('Planning estimate only. The site applies its historical model to your highest four entered marks. TISC determines the official ATAR using its scaled scores and eligibility and aggregation rules.', '此结果仅供规划。本站按你输入的最高四科和既有校准模型估算。正式 ATAR 由 TISC 以换算分和官方资格、计分规则计算。')}</p>
       <div class="reading-links"><a href="${tisc}">${t('TISC official ATAR rules','TISC 官方 ATAR 规则')}</a><a href="${link}">${t('Find courses in Global admissions','去国际升学库查专业')}</a></div>
     </section>
   </div>`;

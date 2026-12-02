@@ -1,4 +1,7 @@
 import {tree} from './mindmap-data.mjs';
+import {revisionLinks, subjectCode} from './revision.mjs';
+
+let lastMap;
 
 const ns = 'http://www.w3.org/2000/svg';
 const minZoom = 0.45;
@@ -12,7 +15,7 @@ const svg = (tag, attrs) => {
   return shape;
 };
 
-export async function mountMindmap({root, lang, signal}) {
+export async function mountMindmap({root, lang, signal, href, route, previousPage}) {
   const en = lang === 'en';
   const t = (english, chinese) => en ? english : chinese;
   const translated = en ? (await import('./mindmap-i18n.mjs')).dictionary : {};
@@ -37,12 +40,22 @@ export async function mountMindmap({root, lang, signal}) {
   let visible, bounds, frame = 0, revision = 0;
   let matches = null;
   let moved = false;
+  let selected;
+  let activeSubject = subjectCode(route.params.get('subject'));
+  let task = route.params.get('task');
+  const subjectOf = node => {
+    while (node?.depth > 1) node = node.parent;
+    return subjectCode(node?.code);
+  };
+  function updateLinks() {
+    revisionLinks(byId('map-study-links'),href,lang,'mindmap',activeSubject,task);
+  }
 
   function model(source, parent = null, prefix = '') {
     const path = prefix ? prefix + '/' + source.name : source.name;
     const translation = translated[path];
     const node = {
-      id:all.length, name:translation?.name ?? source.name, note:translation?.note ?? source.note,
+      id:all.length, code:source.name.split(' ',1)[0], name:translation?.name ?? source.name, note:translation?.note ?? source.note,
       color:source.color ?? parent?.color ?? '#2f6fed', parent, depth:parent ? parent.depth+1 : 0,
       open:false, children:[],
     };
@@ -200,6 +213,13 @@ export async function mountMindmap({root, lang, signal}) {
     schedule();
   }
   function showDetail(node) {
+    selected = node;
+    const code = subjectOf(node);
+    if (code && code !== activeSubject) {
+      activeSubject = code;
+      task = '';
+    }
+    updateLinks();
     byId('sideTitle').textContent = node.name;
     if (node.note) {
       byId('sideBody').textContent = node.note;
@@ -355,6 +375,44 @@ export async function mountMindmap({root, lang, signal}) {
     byId('printOutline').replaceChildren(outline);
   });
 
+  function selectSubject(code) {
+    const branch = diagramRoot.children.find(node => node.code === code);
+    if (!branch) return;
+    diagramRoot.open = branch.open = true;
+    arrange();
+    center(branch);
+    showDetail(branch);
+  }
+  let routeSubject = activeSubject;
+  const resume = previousPage === 'mindmap' && lastMap && lastMap.lang !== lang && lastMap.routeSubject === routeSubject;
+  if (resume) {
+    activeSubject = lastMap.activeSubject;
+    task = lastMap.task;
+    for (const id of lastMap.open) all[id].open = true;
+    search.value = lastMap.query;
+    matches = lastMap.matches.length ? new Set(lastMap.matches.map(id => all[id])) : null;
+    searchStatus.textContent = !search.value.trim() ? '' : matches
+      ? t(matches.size+' matching topics',matches.size+' 个匹配主题')
+      : t('No matching topics.','没有匹配的知识点。');
+    view.k = lastMap.zoom;
+  }
   arrange();
-  view.y = 30;
+  if (resume && lastMap.selected !== undefined) {
+    const node = all[lastMap.selected];
+    showDetail(node);
+    if (visible.includes(node)) center(node);
+  } else if (routeSubject) selectSubject(routeSubject);
+  updateLinks();
+  signal.addEventListener('abort',() => {
+    lastMap = {lang,routeSubject,activeSubject,task,selected:selected?.id,query:search.value,
+      open:all.filter(node => node.open).map(node => node.id),matches:[...(matches ?? [])].map(node => node.id),zoom:view.k};
+  },{once:true});
+  return ({params}) => {
+    const code = subjectCode(params.get('subject'));
+    routeSubject = code;
+    if (code && code !== activeSubject) {
+      task = params.get('task');
+      selectSubject(code);
+    }
+  };
 }

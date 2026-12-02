@@ -127,3 +127,16 @@ footer { border-top:1px solid var(--line); color:var(--muted); padding:15px 0 22
   .panel { padding:14px }
   .section-heading a { white-space:normal }
 }
+
+.revision-starter { margin-block:1rem; }
+.revision-starter .field { max-width:22rem; margin-block:.6rem; }
+.revision-starter .field select { min-height:44px; }
+.physics-review { margin-block:1rem; overflow-wrap:anywhere; }
+.physics-review h3 { margin-block-start:1.2rem; }
+.physics-review .tw { margin-block:1rem; }
+.assessment-revise { display:block; width:fit-content; margin-block-start:.35rem; }
+.assessment-selected { outline:2px solid var(--accent); outline-offset:-2px; }
+#score-input-help { margin-block:.6rem 1rem; }
+#score-input-help ul { padding-inline-start:1.35rem; }
+#score-input-help li + li { margin-block-start:.35rem; }
+.revision-starter a, .physics-review a, .physics-review summary { min-height:44px; align-content:center; }

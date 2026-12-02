@@ -1,4 +1,4 @@
-# AUSMAT 学习工作台 · v2.5
+# AUSMAT 学习工作台 · v2.6
 
 面向 AUSMAT / WACE 学生的中英双语学习网站，包含科目资料、考核日程、知识导图、ATAR 估算和国际升学资料。
 
@@ -14,10 +14,13 @@
 
 可在 [国际升学资料库](https://ngwddd.github.io/ausmat-guide/#pathways)按地区、学历依据和 ATAR 门槛筛选。
 
+[PHY Task 4B 复习示例](https://ngwddd.github.io/ausmat-guide/#resources/PHY?task=phy-4b&anchor=phy-4b)包含已知安排、实验数据分析和分步答案。校内笔试资料与 WACE 官方历年卷分开展示。
+
 ## 版本记录
 
 | 版本 | 更新 |
 | --- | --- |
+| v2.6 | 新增考前路线与 PHY 4B 自编题，修复升学组合查询，明确 ATAR 填分，切换语言时保留导图状态。 |
 | v2.5 | 优化导图拖动和缩放，恢复 9 条 EAL/D 日程。 |
 | v2.4 | 简化 ATAR 估算与目标反推，扩充升学库，改善移动端显示。 |
 | v2.3 | 新增国际升学与学制学习指南，补充物理实验考核时间。 |
@@ -30,3 +33,7 @@
 在仓库根目录运行 `python -m http.server 8000`，然后访问 <http://localhost:8000/>。站点直接运行 HTML、CSS 和原生 JavaScript 模块，无需构建步骤。
 
 `index.html` 是单页应用入口，`assets/` 包含页面及功能模块，`notes/` 和 `en/` 保留旧地址跳转。GitHub Pages 使用仓库根目录，由 [Pages 工作流](.github/workflows/pages.yml)发布。
+
+## 验证
+
+运行 `node --test tests/study-regression.test.mjs`，检查日程与 EAL/D 权重、PHY 复习深链接、导图规模和 ATAR 估算基线。

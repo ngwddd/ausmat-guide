@@ -18,7 +18,8 @@ export function makeScoreRows({list,lang,subjects,change}) {
     select.value = subjects.includes(row?.subject) ? row.subject : '';
     const mark = document.createElement('input');
     Object.assign(mark,{type:'number',min:'0',max:'100',step:'any',inputMode:'decimal',placeholder:'0–100'});
-    mark.setAttribute('aria-label',t('Mark (%)','成绩 (%)'));
+    mark.setAttribute('aria-label',t('Estimated final mark (%)','预计期末综合分 (%)'));
+    mark.setAttribute('aria-describedby','score-input-help');
     mark.value = Number.isFinite(row?.mark) && row.mark>=0 && row.mark<=100 ? row.mark : '';
     const remove = document.createElement('button');
     remove.type = 'button';

@@ -1,5 +1,23 @@
 import {checkedOn, pathways} from '../admission-data.mjs';
 
+const aliases = [
+  ['Monash University Malaysia','Monash Malaysia','莫纳什大学马来西亚校区','莫纳什','蒙纳士','莫那什'],
+  ['Computer Science','Computing','CS','计算机科学','电脑科学'],
+  ['Artificial Intelligence','AI','人工智能'],
+  ['Data Science','数据科学'],
+  ['Software Engineering','软件工程'],
+  ['Digital Business','数字商业'],
+  ['Sunway University','Sunway','双威大学','双威'],
+  ['Deakin University','迪肯大学'],
+  ['National University of Singapore','NUS','新加坡国立大学'],
+  ['Nanyang Technological University','NTU','南洋理工大学'],
+  ['University of Oxford','牛津大学'],
+  ['University of Cambridge','剑桥大学'],
+  ['The University of Hong Kong','HKU','香港大学'],
+];
+
+const normalize = value => value.normalize('NFKC').toLowerCase();
+
 export default {
   en: '<div class="note-head"><h1>Where a WACE ATAR can take you</h1><p>Compare published course scores and country-specific application benchmarks. Check whether each institution accepts your offshore WACE documentation for your intake.</p></div><div id="pathway-filters" class="filters"></div><p id="pathway-status" role="status"></p><div id="pathway-results" class="cards-grid"></div>',
   zh: '<div class="note-head"><h1>用 WACE ATAR 申请哪些院校</h1><p>比较院校公布的专业分数和不同地区的申请门槛。请按入学批次确认院校是否接受你的海外 WACE 证件。</p></div><div id="pathway-filters" class="filters"></div><p id="pathway-status" role="status"></p><div id="pathway-results" class="cards-grid"></div>',
@@ -35,6 +53,13 @@ export function mount({root, lang}) {
   const results = root.querySelector('#pathway-results');
   const status = root.querySelector('#pathway-status');
   root.querySelector('#pathway-filters').append(field(t('Destination','留学地区'),country), field(t('Qualification evidence','学历依据'),qualification), field(t('Course or institution','专业或院校'),search), field(t('Maximum published ATAR','最高门槛 ATAR'),rank));
+  const index = pathways.map(row => {
+    const fields = [row.university,row.course,row.country,names.get(row.country) ?? '',
+      qualifications[row.qualification],row.qualification,row.req,row.reqZh];
+    const matchedAliases = aliases.filter(([key]) => fields.slice(0,2).some(value => normalize(value).includes(normalize(key))));
+    return {row, searchable:normalize([...fields, ...matchedAliases.flat()].join(' ')),
+      joined:matchedAliases.flat().filter(value => /^\p{Script=Han}+$/u.test(value))};
+  });
   function render() {
     const max = rank.valueAsNumber;
     if (rank.value && (!Number.isFinite(max) || max < 0 || max > 99.95)) {
@@ -42,10 +67,11 @@ export function mount({root, lang}) {
       results.replaceChildren();
       return;
     }
-    const phrase = search.value.trim().toLowerCase();
-    const rows = pathways.filter(row => (!country.value || row.country === country.value) &&
+    const words = normalize(search.value).match(/[\p{L}\p{N}]+/gu) ?? [];
+    const rows = index.filter(({row,searchable,joined}) => (!country.value || row.country === country.value) &&
       (!qualification.value || row.qualification === qualification.value) &&
-      (!Number.isFinite(max) || row.atar <= max) && [row.course,row.university,row.country,names.get(row.country),qualifications[row.qualification]].join(' ').toLowerCase().includes(phrase));
+      (!Number.isFinite(max) || row.atar <= max) && words.every(word => searchable.includes(word) ||
+        joined.some(first => word.startsWith(first) && joined.includes(word.slice(first.length))))).map(({row}) => row);
     status.textContent = t(`${rows.length} records · checked ${checkedOn}`, `${rows.length} 条记录 · 核对于 ${checkedOn}`);
     results.replaceChildren(...rows.map(row => {
       const card = document.createElement('article');
