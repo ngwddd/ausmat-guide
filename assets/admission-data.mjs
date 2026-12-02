@@ -10,7 +10,7 @@ const oxfordConditions = ['Use the A-level offer specified by the course. The Au
 
 // Benchmarks describe a qualification route or an A-level equivalence.
 const programs = [
-  ['Malaysia', 'Monash University Malaysia', 'Information tech', 'Computer Science', 80, computing + 'bachelor-computer-science', math],
+  ['Malaysia', 'Monash University Malaysia', 'Information tech', 'Computer Science', 80, computing + 'bachelor-computer-science', ['Monash lists ATAR 80. Higher-level mathematics equivalent to Australian Year 12 Higher is a formal prerequisite. Check English and intake conditions.', '莫纳什官网列出的门槛是 ATAR 80。须修读相当于澳洲 Year 12 Higher 水平的高阶数学。请另查英语条件及入学批次。']],
   ['Malaysia', 'Monash University Malaysia', 'Information tech', 'Computer Science in Artificial Intelligence', 80, computing + 'bachelor-of-computer-science-in-artificial-intelligence', math],
   ['Malaysia', 'Monash University Malaysia', 'Information tech', 'Computer Science in Data Science', 80, computing + 'bachelor-of-computer-science-in-data-science', math],
   ['Malaysia', 'Monash University Malaysia', 'Engineering', 'Software Engineering (Honours)', 85, monash + 'engineering/bachelor-of-software-engineering-honours', engineering],

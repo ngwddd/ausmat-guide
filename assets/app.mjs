@@ -54,6 +54,7 @@ async function loadRoute() {
       if (current) current.root.inert = true;
       const view = await import('./views/' + modulePage + '.mjs');
       if (id !== request) return;
+      const previousPage = current?.page;
       current?.controller.abort();
       current = null;
       const controller = new AbortController();
@@ -62,8 +63,8 @@ async function loadRoute() {
       root.className = [modulePage === 'home' ? 'studio-view' : 'reading-view', view.className].filter(Boolean).join(' ');
       root.innerHTML = view.default[lang] ?? view.default.zh;
       outlet.replaceChildren(root);
-      const options = {root, lang, signal: controller.signal, href};
-      current = {key, root, controller, update: null};
+      const options = {root, lang, signal: controller.signal, href, route, previousPage};
+      current = {key, page, root, controller, update: null};
       const update = await view.mount?.(options);
       if (id !== request) return;
       current.update = update;

@@ -7,6 +7,7 @@ function page(en) {
   return `<header class="note-head">
     <h1 id="mmTitle">${label}</h1>
     <p id="stat" class="meta"></p>
+    <nav id="map-study-links" class="reading-links" aria-label="${t('Related study pages','相关学习页面')}"></nav>
   </header>
   <div class="mm-toolbar">
     <input id="search" type="search" aria-label="${t('Search topics','搜索知识点')}" placeholder="${t('Search topics','搜索知识点')}">
