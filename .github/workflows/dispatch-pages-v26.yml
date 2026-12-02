@@ -24,3 +24,5 @@ jobs:
           if test -z "$run"; then
             gh workflow run pages.yml --ref main
           fi
+
+# The existing Pages workflow applies its configured deployment environment.
