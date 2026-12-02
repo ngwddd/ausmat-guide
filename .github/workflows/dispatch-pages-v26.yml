@@ -1,0 +1,26 @@
+name: Request the existing Pages deployment
+on:
+  push:
+    branches: [codex/dispatch-pages-v2.6]
+permissions:
+  actions: write
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    if: github.repository == 'ngwddd/ausmat-guide'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ngwddd/ausmat-guide
+    steps:
+      - name: Dispatch existing Pages workflow for reviewed main
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=fd4a7dd677bb7e0efd0385b6a64fb4ca6304024f
+          current=$(gh api "repos/$GH_REPO/git/ref/heads/main" --jq .object.sha)
+          test "$current" = "$expected"
+          run=$(gh api "repos/$GH_REPO/actions/workflows/pages.yml/runs?head_sha=$expected" --jq '.workflow_runs[0].id // empty')
+          if test -z "$run"; then
+            gh workflow run pages.yml --ref main
+          fi
