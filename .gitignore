@@ -4,6 +4,8 @@
 
 # 依赖：体积大、可由 pnpm install 还原，不进版本库
 node_modules/
+/dist/
+__pycache__/
 
 # 构建辅助产物：验证截图随时可重新生成
 shots/
@@ -15,8 +17,6 @@ _i18n/
 clicktest.mjs
 
 # SharePoint 抓取脚本：一次性工具，会写死学校站点的分享链接。
-# 访问这个仓库的 workflow 用的是 path: .，忽略规则之外的一切都会公开，
-# 所以留在根目录等于发布。2026-09-25 发现它曾未被忽略。
 sp-fetch.mjs
 
 # 浏览器验证脚本：留在本地用，绝不进公开仓库。

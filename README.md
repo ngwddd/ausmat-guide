@@ -32,7 +32,11 @@
 
 在仓库根目录运行 `python -m http.server 8000`，然后访问 <http://localhost:8000/>。站点直接运行 HTML、CSS 和原生 JavaScript 模块，无需构建步骤。
 
-`index.html` 是单页应用入口，`assets/` 包含页面及功能模块，`notes/` 和 `en/` 保留旧地址跳转。GitHub Pages 使用仓库根目录，由 [Pages 工作流](.github/workflows/pages.yml)发布。
+`index.html` 是单页应用入口，`assets/` 包含页面及功能模块，`notes/` 和 `en/` 保留旧地址跳转。双语导图的树和翻译数据位于 `assets/mindmap-data.mjs` 和 `assets/mindmap-i18n.mjs`。
+
+在仓库根目录运行 `python scripts/build-site.py`，将 Git 中已跟踪的站点文件打包到 `dist/`。推送到 `main` 后，[Pages 工作流](.github/workflows/pages.yml)会运行现有回归测试、生成 `dist/` 并发布它。
+
+[旧版多页生成器](legacy-build/README.md)及其数据已从 `ausmat-build` 迁入本仓库。旧版脚本保留供参考，当前站点的导图和部署均使用本仓库已有的公开数据。
 
 ## 验证
 
